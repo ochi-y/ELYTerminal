@@ -19,6 +19,18 @@ const POWERSHELL: [&str; 5] = [
 ];
 
 #[test]
+fn the_default_shell_prefers_the_installed_git_bash() {
+    let bash = crate::profiles::detected()
+        .into_iter()
+        .find(|profile| profile.name == "Git Bash");
+    let expected = match bash {
+        Some(profile) => profile.words[0].clone(),
+        None => super::first_shell(&crate::term::env::path().expect("PATH")).expect("shell"),
+    };
+    assert_eq!(super::default_shell().expect("default shell"), expected);
+}
+
+#[test]
 fn the_scripts_wsl_runs_end_lines_as_unix_shells_read_them() {
     // PowerShell reads a carriage return; WSL's shells do not.
     for (name, text) in SCRIPTS
@@ -268,18 +280,48 @@ fn next_folder(events: &mut Events) -> std::path::PathBuf {
     }
 }
 
-#[test]
-fn git_bash_s_sh_reports_its_folder_as_windows_names_it() {
+fn git_root() -> std::path::PathBuf {
     let found = std::process::Command::new("git")
         .arg("--exec-path")
         .output()
         .expect("git runs");
     let exec = String::from_utf8(found.stdout).expect("utf-8");
     // ROOT/mingw64/libexec/git-core, or ucrt64.
-    let git = std::path::Path::new(exec.trim())
+    std::path::Path::new(exec.trim())
         .ancestors()
         .nth(3)
-        .expect("Git's folder");
+        .expect("Git's folder")
+        .to_path_buf()
+}
+
+#[test]
+fn git_bash_does_not_flash_a_folder_title_before_its_own_title() {
+    let out = std::process::Command::new(git_root().join("bin/bash.exe"))
+        .args([
+            "--norc",
+            "-c",
+            r#"
+            source assets/shell-integration/bash/elyterminal.bash
+            PS1='\[\033]0;$TITLEPREFIX:$PWD\007\]$ '
+            _ely_mark
+            _ely_prompt
+            _ely_prompt
+            PS1='$ '
+            _ely_prompt
+        "#,
+        ])
+        .env("HOME", "/dev/null")
+        .output()
+        .expect("Git Bash runs");
+    assert!(out.status.success(), "{:?}", out.stderr);
+    let output = String::from_utf8(out.stdout).expect("prompt output");
+    assert_eq!(output.matches("\x1b]7;").count(), 3, "{output:?}");
+    assert_eq!(output.matches("\x1b]2;").count(), 1, "{output:?}");
+}
+
+#[test]
+fn git_bash_s_sh_reports_its_folder_as_windows_names_it() {
+    let git = git_root();
     let root = std::env::temp_dir().join(format!("elyterminal-gitbash-{}", std::process::id()));
     let (dir, start) = (root.join("integration"), root.join("start here"));
     std::fs::create_dir_all(start.join("in ner")).expect("the folders");

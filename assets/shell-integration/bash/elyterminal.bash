@@ -62,8 +62,14 @@ _ely_prompt() {
     esac
     url+=$char
   done
-  title=${PWD##*/}
   [ -n "$dir" ] && builtin printf '\e]7;file://%s\a' "$url"
+  # Git Bash's PS1 writes its own title after PROMPT_COMMAND.
+  if [ -n "$_ely_msys" ]; then
+    case ${PS1-} in
+      *'\033]'[02]';'*|*'\e]'[02]';'*) builtin return "$ret" ;;
+    esac
+  fi
+  title=${PWD##*/}
   builtin printf '\e]2;%s\a' "${title//[[:cntrl:]]/}"
   builtin return $ret
 }

@@ -380,9 +380,12 @@ pub fn default_shell() -> anyhow::Result<String> {
     Ok(super::unix::login_shell_path()?)
 }
 
-/// `pwsh`, as Windows Terminal takes it, else the Windows PowerShell the system ships, else `cmd`.
+/// Git for Windows' bash when installed, then PowerShell or cmd on PATH.
 #[cfg(windows)]
 pub fn default_shell() -> anyhow::Result<String> {
+    if let Some(bash) = crate::profiles::git_bash()? {
+        return Ok(bash);
+    }
     // The registry's PATH, so a shell in a folder added since this process opened is found.
     first_shell(&super::env::path()?)
 }

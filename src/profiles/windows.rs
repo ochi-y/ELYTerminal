@@ -53,7 +53,7 @@ pub fn detected() -> Vec<Found> {
 }
 
 /// Git for Windows' bash, where its installer recorded it.
-fn git_bash() -> anyhow::Result<Option<String>> {
+pub(crate) fn git_bash() -> anyhow::Result<Option<String>> {
     for root in [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER] {
         let values = env::read(root, r"SOFTWARE\GitForWindows")?;
         let install = values.into_iter().find(|(name, ..)| name == "InstallPath");

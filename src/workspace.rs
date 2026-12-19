@@ -278,18 +278,18 @@ impl Workspace {
         if index >= self.sessions.len() {
             return;
         }
+        if self.sessions.len() == 1 {
+            log::info!("app: the last session closes with the window");
+            self.flush(cx);
+            window.remove_window();
+            return;
+        }
         let session = self.sessions.remove(index);
         log::info!("app: session {} closes", index + 1);
         // Its textures leave the window's atlas with it.
         for pane in &session.panes {
             pane.terminal
                 .update(cx, |view, _| view.set_front(false, window));
-        }
-        if self.sessions.is_empty() {
-            log::info!("app: no session left; the window closes");
-            self.flush(cx);
-            window.remove_window();
-            return;
         }
         let shown = index == self.active;
         self.active = sessions::after_close(self.active, index, self.sessions.len());

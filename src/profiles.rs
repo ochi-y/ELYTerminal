@@ -18,6 +18,8 @@ use crate::{
 mod windows;
 #[cfg(windows)]
 pub use windows::detected;
+#[cfg(windows)]
+pub(crate) use windows::git_bash;
 
 /// A shell this system holds: its name, its program and arguments.
 #[derive(Clone, Debug, PartialEq)]
