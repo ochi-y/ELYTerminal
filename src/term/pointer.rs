@@ -405,7 +405,7 @@ impl TerminalView {
             if let Some(notches) = wheel::notches(rest, event, height, wheel::settings) {
                 log::debug!("terminal {}: Ctrl's wheel zooms {notches}", self.pty.pid);
                 if notches != 0 {
-                    zoom::step(Some(notches as f32), cx);
+                    zoom::wheel(notches as f32, cx);
                 }
             }
             return;
