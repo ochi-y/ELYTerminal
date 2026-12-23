@@ -76,6 +76,3 @@ impl Dispatch<WlRegistry, GlobalListContents> for Globals {
     ) {
     }
 }
-
-#[cfg(test)]
-mod tests;

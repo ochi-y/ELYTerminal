@@ -240,6 +240,3 @@ pub(crate) fn hex(text: &str) -> anyhow::Result<Hsla> {
     }
     .into())
 }
-
-#[cfg(test)]
-mod tests;

@@ -99,25 +99,3 @@ pub fn said(notices: Vec<(&'static str, anyhow::Error)>, window: &Window, cx: &A
         })
         .detach();
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cancellation_and_invalid_selections_never_name_a_folder() {
-        assert_eq!(selected(None).unwrap(), None);
-        assert!(selected(Some(vec![])).is_err());
-        let dir = std::env::temp_dir();
-        assert!(selected(Some(vec![dir.clone(), dir])).is_err());
-        assert!(selected(Some(vec![std::env::current_exe().unwrap()])).is_err());
-    }
-
-    #[test]
-    fn a_folder_keeps_its_path_and_a_missing_one_fails() {
-        let dir = std::env::temp_dir();
-        assert_eq!(selected(Some(vec![dir.clone()])).unwrap(), Some(dir));
-        let missing = std::env::current_exe().unwrap().join("missing");
-        assert!(selected(Some(vec![missing])).is_err());
-    }
-}

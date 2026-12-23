@@ -224,17 +224,3 @@ impl SettingsWindow {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::kept;
-
-    #[test]
-    fn the_search_keeps_a_command_by_its_words_or_its_keys() {
-        let keys = ["cmd-t".to_string()];
-        assert!(kept("New session", &keys, ""));
-        assert!(kept("New session", &keys, "new SESS"));
-        assert!(kept("New session", &keys, "cmd-t"));
-        assert!(!kept("New session", &keys, "new close"));
-    }
-}

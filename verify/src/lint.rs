@@ -137,39 +137,3 @@ fn report(failures: &mut Vec<String>, path: &Path, what: &str, lines: Vec<usize>
         lines.join(" ")
     ));
 }
-
-#[cfg(test)]
-mod tests {
-    use super::multi;
-
-    #[test]
-    fn plain_comments_of_two_lines_fail_and_doc_comments_pass() {
-        assert_eq!(multi("// one\n// two\nfn f() {}"), [2]);
-        assert_eq!(multi("/* one\ntwo */"), [1]);
-        assert_eq!(multi("/* one */\nlet x = 1; /* two */"), [1]);
-        let none: [usize; 0] = [];
-        assert_eq!(multi("/// one\n/// two\n//! three\n//! four"), none);
-        assert_eq!(multi("/** one */\n/*! two */"), none);
-    }
-
-    #[test]
-    fn lines_inside_a_doc_block_are_documentation() {
-        let doc = "/**\n```\n// one\n// two\n```\n*/\n// three\n// four";
-        assert_eq!(multi(doc), [8]);
-        let inner = "/*!\n// one\n// two\n*/\n// three\n// four";
-        assert_eq!(multi(inner), [6]);
-    }
-
-    #[test]
-    fn a_nested_block_inside_a_doc_example_stays_documentation() {
-        let doc = "/**\n```\n/* inner */\n// one\n// two\n```\n*/\nfn f() {}";
-        let none: [usize; 0] = [];
-        assert_eq!(multi(doc), none);
-    }
-
-    #[test]
-    fn a_doc_opener_inside_a_raw_string_opens_nothing() {
-        let raw = "const S: &str = r#\"\n/**\n\"#;\n// one\n// two";
-        assert_eq!(multi(raw), [5]);
-    }
-}

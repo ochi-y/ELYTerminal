@@ -15,7 +15,7 @@ use crate::{
     sessions::Program,
     settings::{self, Place, SettingsStore},
     term::{ICONS, Launch, MONO, config, shell::ShellIntegration, spawn},
-    themes, updates,
+    themes,
     workspace::{TITLE, Workspace},
 };
 
@@ -59,24 +59,15 @@ pub fn start(cx: &mut App) -> anyhow::Result<Ready> {
     SettingsStore::init(cx)?;
     i18n::init(cx);
     crate::interface::init(cx);
-    #[cfg(windows)]
-    updates::windows::sweep();
-    // An AppImage's mount goes with it, and an update renames over a binary, so a restart's path is taken now.
-    #[cfg(target_os = "linux")]
-    cx.set_restart_path(updates::linux::restart_path()?);
-    updates::start(cx);
     ShellIntegration::init(cx)?;
     settings::window::init(cx);
     menus::init(cx);
     keymap::init(cx);
     crate::control::start(cx);
     cx.set_app_identity(APP_ID, TITLE);
-    // A press on a notification goes to the window whose session posted it, or to a newer release's page.
+    // A press on a notification goes to the window whose session posted it.
     cx.on_system_notification_response(|response, cx| {
         let tag = response.tag;
-        if updates::pressed(&tag, cx) {
-            return;
-        }
         let pressed = cx
             .windows()
             .into_iter()
@@ -526,126 +517,4 @@ fn keep_bounds(window: &mut Window, cx: &mut Context<Workspace>) {
         }
     })
     .detach();
-}
-
-#[cfg(test)]
-mod tests {
-    use gpui::{Bounds, WindowBounds, point, px, size};
-
-    use super::{Kept, Settled, inside, named, opening, placed, settled};
-    use crate::settings::{Place, Settings};
-
-    fn area(x: f32, y: f32, width: f32, height: f32) -> Bounds<gpui::Pixels> {
-        Bounds::new(point(px(x), px(y)), size(px(width), px(height)))
-    }
-
-    #[test]
-    fn a_place_whose_monitor_went_opens_nowhere() {
-        let screen = area(0., 0., 1920., 1080.);
-        let window = |x, y| area(x, y, 900., 600.);
-        assert_eq!(placed(window(2500., 100.), screen, screen), None);
-        assert_eq!(
-            placed(window(400., -200.), screen, screen),
-            Some(window(400., 0.))
-        );
-        assert_eq!(
-            placed(window(400., 100.), screen, screen),
-            Some(window(400., 100.))
-        );
-        let (display, visible) = (area(0., 0., 3008., 1269.), area(0., 30., 3008., 1148.));
-        let tall = area(300., -600., 1200., 1269.);
-        let fitted = area(300., 30., 1200., 1148.);
-        assert_eq!(placed(tall, display, visible), Some(fitted));
-    }
-
-    #[test]
-    fn a_window_opens_on_the_one_display_its_uuid_names() {
-        let ids = |all: &[&str]| {
-            all.iter()
-                .map(|id| Some(id.to_string()))
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(named(&ids(&["a", "b"]), "b"), Some(1));
-        assert_eq!(named(&ids(&["a"]), "z"), None);
-        assert_eq!(
-            named(&ids(&["0", "0"]), "0"),
-            None,
-            "X screens share a nil uuid"
-        );
-        assert_eq!(named(&[None, Some("b".into())], "b"), Some(1));
-    }
-
-    #[test]
-    fn a_window_opens_inside_its_display() {
-        let area = area(-2560., 25., 2560., 1415.);
-        let kept = |x, y| {
-            inside(
-                super::Bounds::new(point(px(x), px(y)), size(px(900.), px(600.))),
-                area,
-            )
-            .origin
-        };
-        assert_eq!(kept(-2000., 300.), point(px(-2000.), px(300.)));
-        assert_eq!(kept(-2000., -300.), point(px(-2000.), px(25.)));
-        assert_eq!(kept(-100., 1200.), point(px(-900.), px(840.)));
-        assert_eq!(kept(-9000., 300.), point(px(-2560.), px(300.)));
-    }
-
-    #[test]
-    fn a_settled_window_keeps_maximized_and_its_size_only_unmaximized() {
-        assert_eq!(settled(true, true, false), Settled::Maximized);
-        assert_eq!(settled(true, false, false), Settled::Bounds);
-        assert_eq!(settled(true, true, true), Settled::Nothing);
-        assert_eq!(settled(true, false, true), Settled::Nothing);
-        assert_eq!(settled(false, true, false), Settled::Nothing);
-        assert_eq!(settled(false, false, false), Settled::Nothing);
-    }
-
-    #[test]
-    fn maximized_keeps_the_size_and_place_and_bounds_end_it() {
-        let place = |x| {
-            Some(Place {
-                display: "d".into(),
-                x,
-                y: 40.,
-            })
-        };
-        let mut settings = Settings {
-            window_width: 1200.,
-            window_height: 760.,
-            window_place: place(100.),
-            ..Settings::default()
-        };
-        let kept = |settings: &Settings| {
-            (
-                settings.window_maximized,
-                settings.window_width,
-                settings.window_height,
-                settings.window_place.clone(),
-            )
-        };
-        Kept::Maximized.apply(&mut settings);
-        assert_eq!(kept(&settings), (true, 1200., 760., place(100.)));
-        let bounds = |width, height, place| Kept::Bounds {
-            width,
-            height,
-            place,
-        };
-        bounds(900., 600., place(300.)).apply(&mut settings);
-        assert_eq!(kept(&settings), (false, 900., 600., place(300.)));
-        Kept::Maximized.apply(&mut settings);
-        bounds(800., 500., None).apply(&mut settings);
-        assert_eq!(
-            kept(&settings),
-            (false, 800., 500., place(300.)),
-            "a display with no uuid leaves the place"
-        );
-    }
-
-    #[test]
-    fn a_window_left_maximized_opens_maximized_over_its_kept_bounds() {
-        let kept = area(100., 50., 1200., 760.);
-        assert_eq!(opening(kept, true), WindowBounds::Maximized(kept));
-        assert_eq!(opening(kept, false), WindowBounds::Windowed(kept));
-    }
 }

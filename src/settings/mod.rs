@@ -210,8 +210,12 @@ pub struct Settings {
     pub ely_left: f32,
     /// Ely shows only her hair and ahoge until the pointer comes over her.
     pub ely_low: bool,
-    /// A check for a newer release at start and once a day.
-    pub check_updates: bool,
+    #[serde(
+        rename = "check_updates",
+        skip_serializing,
+        deserialize_with = "dropped"
+    )]
+    pub(crate) dropped_check_updates: Option<bool>,
     /// Whether `elyterminal ctl` may read and type into sessions.
     pub control: bool,
     pub show_sessions: bool,
@@ -261,7 +265,7 @@ pub struct Place {
     pub y: f32,
 }
 
-/// A dropped switch reads as a bool, as 0.2.8 read it.
+/// A removed switch still requires a boolean.
 fn dropped<'de, D: serde::Deserializer<'de>>(reader: D) -> Result<Option<bool>, D::Error> {
     bool::deserialize(reader).map(Some)
 }
@@ -307,7 +311,7 @@ impl Default for Settings {
             ligatures: true,
             cursor_style: CursorStyle::Block,
             cursor_blink: true,
-            cursor_smooth: true,
+            cursor_smooth: false,
             background_opacity: 0.88,
             background_blur: true,
             backdrop: Backdrop::Acrylic,
@@ -325,7 +329,7 @@ impl Default for Settings {
             ely: true,
             ely_left: 140.0,
             ely_low: false,
-            check_updates: true,
+            dropped_check_updates: None,
             control: false,
             show_sessions: true,
             middle_close: true,
@@ -533,8 +537,3 @@ pub use lines::{COMMAND_ROWS, flat, one_line};
 #[cfg(windows)]
 pub use program::alias;
 pub use program::{console, gone, program_path, program_path_in};
-#[cfg(test)]
-use program::{find, program};
-
-#[cfg(test)]
-mod tests;

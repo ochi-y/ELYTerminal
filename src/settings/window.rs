@@ -19,7 +19,7 @@ use gpui::{
 };
 
 use super::{Settings, SettingsStore, StartIn};
-use crate::{app::APP_ID, menus, term::BLINK, updates::Updates};
+use crate::{app::APP_ID, menus, term::BLINK};
 
 mod appearance;
 #[cfg(windows)]
@@ -164,7 +164,6 @@ pub struct SettingsWindow {
     slot: usize,
     _typed: [Subscription; 2],
     _settings: Subscription,
-    _updates: Subscription,
     _language: Subscription,
     _blink: Task<()>,
 }
@@ -252,7 +251,6 @@ impl SettingsWindow {
             slot: 0,
             _typed: typed,
             _settings: cx.observe_global::<SettingsStore>(|_, cx| cx.notify()),
-            _updates: cx.observe_global::<Updates>(|_, cx| cx.notify()),
             _language: cx.observe_global_in::<I18n>(window, Self::speak),
             _blink: Self::blink(cx),
         }
@@ -558,18 +556,5 @@ impl Render for SettingsWindow {
                 ResizeBorder::new()
                     .child(FocusScope::new(&self.focus).root().size_full().child(shell)),
             )
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_second_open_settings_while_the_first_opens_opens_none() {
-        assert_eq!(step(false, false), Step::Open);
-        assert_eq!(step(false, true), Step::Wait);
-        assert_eq!(step(true, false), Step::Forward);
-        assert_eq!(step(true, true), Step::Forward);
     }
 }

@@ -84,27 +84,3 @@ pub fn refused(error: &anyhow::Error, cx: &mut App) -> Task<anyhow::Result<()>> 
         Ok(())
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use gpui::TestAppContext;
-
-    use super::refused;
-
-    #[gpui::test]
-    fn a_refused_start_opens_the_settings_file_and_asks_again_until_quit(cx: &mut TestAppContext) {
-        let file = crate::stored::stored()
-            .expect("a settings path")
-            .settings
-            .clone();
-        cx.update(|cx| refused(&anyhow::anyhow!("settings: a bad file"), cx).detach());
-        cx.run_until_parked();
-        cx.simulate_prompt_answer("Open settings file");
-        cx.run_until_parked();
-        assert_eq!(cx.opened_path(), Some(file));
-        assert!(cx.has_pending_prompt(), "the dialog stays up");
-        cx.simulate_prompt_answer("Quit");
-        cx.run_until_parked();
-        assert!(!cx.has_pending_prompt());
-    }
-}

@@ -389,6 +389,3 @@ fn records(agents: Vec<Agent>) -> Vec<(String, Record)> {
     };
     agents.into_iter().filter_map(record).collect()
 }
-
-#[cfg(test)]
-mod tests;

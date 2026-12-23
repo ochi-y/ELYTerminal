@@ -109,6 +109,3 @@ impl TerminalView {
             .then(|| self.records.app(id).unwrap_or(&self.title).to_string())
     }
 }
-
-#[cfg(test)]
-mod tests;

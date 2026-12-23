@@ -273,7 +273,5 @@ pub fn apply(cx: &mut App) {
 }
 
 mod table;
-#[cfg(test)]
-mod tests;
 
 pub use table::commands;

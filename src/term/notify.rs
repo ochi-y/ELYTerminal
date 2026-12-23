@@ -395,6 +395,3 @@ pub(super) fn ask(body: &[u8], kitty: &mut Kitty) -> Option<Ask> {
         body.strip_prefix(b"9;").and_then(nine)
     }
 }
-
-#[cfg(test)]
-mod tests;

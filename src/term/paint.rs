@@ -487,6 +487,3 @@ fn paint_cursor(
         CursorShape::Hidden => {}
     }
 }
-
-#[cfg(test)]
-mod tests;

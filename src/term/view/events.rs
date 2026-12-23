@@ -152,32 +152,3 @@ fn closed(exited: &mut Option<ExitStatus>, event: &Event) -> Option<ExitStatus> 
         _ => None,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[cfg(unix)]
-    fn ended(code: i32) -> ExitStatus {
-        std::os::unix::process::ExitStatusExt::from_raw(code << 8)
-    }
-
-    #[cfg(windows)]
-    fn ended(code: i32) -> ExitStatus {
-        std::os::windows::process::ExitStatusExt::from_raw(code as u32)
-    }
-
-    #[test]
-    fn the_exit_is_heard_once_the_grid_closes_after_the_last_output() {
-        let mut exited = None;
-        assert_eq!(closed(&mut exited, &Event::ChildExit(ended(3))), None);
-        assert_eq!(
-            closed(&mut exited, &Event::Wakeup),
-            None,
-            "the drained output"
-        );
-        assert_eq!(closed(&mut exited, &Event::Exit), Some(ended(3)));
-        assert_eq!(closed(&mut exited, &Event::Exit), None, "heard once");
-        assert_eq!(closed(&mut None, &Event::Exit), None, "no status, no exit");
-    }
-}

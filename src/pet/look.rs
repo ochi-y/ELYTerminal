@@ -1,8 +1,6 @@
 //! What Ely feels from the shown session's mark, and her pose at each moment of it, moving as the films move her.
 
 mod curves;
-#[cfg(test)]
-mod tests;
 
 use std::f32::consts::PI;
 

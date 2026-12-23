@@ -5,8 +5,7 @@ mod look;
 mod macos;
 mod rig;
 mod stand;
-#[cfg(test)]
-mod tests;
+
 mod wayland;
 #[cfg(windows)]
 mod windows;

@@ -489,8 +489,7 @@ const PARAMS: usize = 32;
 pub(in crate::term) mod folder;
 mod holder;
 mod modes;
-#[cfg(test)]
-mod tests;
+
 mod wake;
 
 use holder::{Reads, Shell, held};

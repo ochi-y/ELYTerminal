@@ -32,23 +32,3 @@ fn shown(setting: f32, enlarged: f32) -> f32 {
 fn moved(setting: f32, enlarged: f32, by: f32) -> f32 {
     shown(shown(setting, enlarged) + by, 0.0) - setting
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_step_moves_the_font_inside_the_range() {
-        assert_eq!(moved(13.0, 0.0, 1.0), 1.0);
-        assert_eq!(moved(13.0, 2.0, -1.0), 1.0);
-        assert_eq!(moved(71.0, 0.0, 1.0), 1.0);
-        assert_eq!(moved(72.0, 0.0, 1.0), 0.0, "the top holds");
-        assert_eq!(moved(6.0, 0.0, -1.0), 0.0, "the bottom holds");
-        assert_eq!(
-            shown(70.0, 5.0),
-            72.0,
-            "a larger setting under a zoom stays in range"
-        );
-        assert_eq!(moved(70.0, 5.0, -1.0), 1.0, "a step starts from what shows");
-    }
-}

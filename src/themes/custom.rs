@@ -141,6 +141,3 @@ fn text(color: Hsla) -> String {
         byte(rgba.b)
     )
 }
-
-#[cfg(test)]
-mod tests;

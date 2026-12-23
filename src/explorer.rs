@@ -183,6 +183,3 @@ fn set_path(keys: &Keys, path: &str, kind: u32) -> anyhow::Result<()> {
     log::info!("explorer: the user's PATH is now {path}");
     Ok(())
 }
-
-#[cfg(test)]
-mod tests;

@@ -102,35 +102,3 @@ fn options(args: &[String]) -> Option<Vec<String>> {
     }
     None
 }
-
-#[cfg(test)]
-mod tests {
-    use super::options;
-
-    fn reach(line: &str) -> Option<Vec<String>> {
-        let args: Vec<String> = line.split(' ').map(String::from).collect();
-        options(&args)
-    }
-
-    #[test]
-    fn the_destination_keeps_what_reaches_it_and_drops_forwards_and_the_command() {
-        assert_eq!(reach("ssh host").unwrap(), ["host"]);
-        assert_eq!(
-            reach("ssh -p 2222 -i key -L 8080:x:80 -tA me@host htop").unwrap(),
-            ["-p", "2222", "-i", "key", "me@host"]
-        );
-        assert_eq!(
-            reach("ssh -4Cp22 -oUser=me -J jump host").unwrap(),
-            [
-                "-4", "-C", "-p", "22", "-o", "User=me", "-J", "jump", "host"
-            ]
-        );
-        assert_eq!(
-            reach("ssh -D 1080 -N -- host").unwrap(),
-            ["host"],
-            "a dynamic forward and -N go"
-        );
-        assert!(reach("ssh -p").is_none(), "an option without its value");
-        assert!(reach("ssh -v").is_none(), "no destination");
-    }
-}

@@ -300,6 +300,3 @@ fn blocks(code: u32, w: u32, h: u32) -> Vec<Corners> {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

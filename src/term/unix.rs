@@ -45,7 +45,7 @@ impl Pty {
         self.child.id()
     }
 
-    /// A copy of the master, which reads the foreground and, in tests, the modes.
+    /// A copy of the master, which reads the foreground.
     pub fn master(&self) -> io::Result<File> {
         self.file.try_clone()
     }
@@ -61,11 +61,9 @@ pub(super) fn foreground(master: &File) -> io::Result<Option<i32>> {
 }
 
 mod process;
-#[cfg(all(test, target_os = "linux"))]
-pub(super) use process::installed;
+
 pub(super) use process::own;
-#[cfg(all(test, target_os = "macos"))]
-pub(super) use process::procargs;
+
 pub(super) use process::{args, inner, launch, lone, name, owner, path};
 
 /// Starts `program`, or the login shell, in `cwd` on a new pty of `size`.

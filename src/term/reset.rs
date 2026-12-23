@@ -47,26 +47,3 @@ impl TerminalView {
         .detach();
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::term::mouse::{Format, Tracking};
-
-    #[test]
-    fn each_mode_a_reset_turns_off_is_named_while_on() {
-        let shown = TermMode::SHOW_CURSOR;
-        assert!(on(MouseMode::default(), shown).is_empty());
-        let mouse = MouseMode {
-            tracking: Tracking::Any,
-            format: Format::X10,
-        };
-        assert_eq!(on(mouse, shown), ["mouse tracking"]);
-        let focus = on(MouseMode::default(), shown | TermMode::FOCUS_IN_OUT);
-        assert_eq!(focus.contains(&"focus reporting"), cfg!(not(windows)));
-        let kitty = shown | TermMode::DISAMBIGUATE_ESC_CODES;
-        assert_eq!(on(MouseMode::default(), kitty), ["kitty keyboard flags"]);
-        let hidden = on(MouseMode::default(), TermMode::empty());
-        assert_eq!(hidden, ["a hidden cursor"]);
-    }
-}

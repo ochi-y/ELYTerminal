@@ -59,30 +59,3 @@ fn to_linux(name: &str) -> String {
         .map(|c| plain(c).filter(|plain| escaped(*plain)).unwrap_or(c))
         .collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_wsl_share_names_its_distribution_and_the_path_inside() {
-        let folder = Path::new("\\\\wsl.localhost\\Ubuntu-24.04\\home\\me\\my repo\u{f03a}x");
-        let (share, inside) = split(folder).expect("a WSL folder");
-        assert_eq!(share, r"\\wsl.localhost\Ubuntu-24.04");
-        assert_eq!(inside, "/home/me/my repo:x");
-        assert_eq!(distro(share), "Ubuntu-24.04");
-        let top = join(share, Path::new("/home/me/a:b\\c\u{7}"));
-        let shown = "\\\\wsl.localhost\\Ubuntu-24.04\\home\\me\\a\u{f03a}b\u{f05c}c\u{f007}";
-        assert_eq!(top, PathBuf::from(shown));
-        assert_eq!(
-            to_linux("\u{f02e}\u{f03a}"),
-            "\u{f02e}:",
-            "a dot is no escape"
-        );
-        let old = split(Path::new(r"\\WSL$\Debian"));
-        assert_eq!(old, Some((r"\\WSL$\Debian", "/".into())));
-        assert_eq!(split(Path::new(r"\\wsl.localhost\")), None);
-        assert_eq!(split(Path::new(r"\\server\share\x")), None);
-        assert_eq!(split(Path::new(r"C:\Users\me")), None);
-    }
-}

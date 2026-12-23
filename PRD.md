@@ -8,7 +8,7 @@ Chapters run in build order. `TASKS.md` follows them line by line.
 
 - One window. Sessions on the left, the terminal in the middle, Git or Files on the right.
 - Every setting has a control in the settings window. No setting lives only in a file.
-- Silent: no sound, no bell, no notifications but a session's and a newer release's, below, no telemetry, no tips, no onboarding. The one call out is the update check and the update's download the owner asked for, the check a switch in Settings › General.
+- Silent: no sound, no bell, no notifications except a session's, no telemetry, no tips, no onboarding.
 - Clean: no subtitle, no tagline, no logging options, no status bar, no badges that do not carry state.
 - Built-in themes, each shown as a small preview, Catppuccin among them, and themes of the user's own, each made from Ely Dark and never over a built-in one. A theme colors the terminal and the chrome.
 - The window background blurs on macOS, Windows, Wayland and X11.
@@ -26,7 +26,7 @@ Chapters run in build order. `TASKS.md` follows them line by line.
 ## 3. Settings model and storage
 
 - One JSON file, `settings.json`, in the platform config folder (`dirs::config_dir()/ELYTerminal`).
-- When a folder named `data` lies beside the executable's real path (beside `ELYTerminal.app` on macOS; not beside a Linux `.AppImage`), ELYTerminal keeps `settings.json`, saved sessions and the shell-integration scripts there instead of in the platform config and data folders, while the control door's file stays in the platform config folder and the update download cache stays in the platform cache folder; the app never creates `data` (removing it while running fails a save naming the folder) and takes no setting or flag for it.
+- When a folder named `data` lies beside the executable's real path (beside `ELYTerminal.app` on macOS; not beside a Linux `.AppImage`), ELYTerminal keeps `settings.json`, saved sessions and the shell-integration scripts there instead of in the platform config and data folders, while the control door's file stays in the platform config folder; the app never creates `data` (removing it while running fails a save naming the folder) and takes no setting or flag for it.
 - Every field has a default. A missing file means defaults. A missing field means its default.
 - A file that does not parse, or a value out of range, stops the start with an error naming the file and the field, shown in the system's dialog, with Quit and Open settings file, which opens `settings.json` in the system's default app while keeping the dialog up; a field a newer version wrote is named so. The app never overwrites a file it could not read.
 - Writes go to a temp file in the same folder, then rename. One writer: the app's settings entity.
@@ -156,8 +156,6 @@ Three pages, General, Appearance and Shortcuts. Each shows its common rows; the 
   - Start in: Home, which a `wsl` session takes as its distribution's own, the active session's folder, or a folder of your own, whose row shows while Start in says Folder or a folder is saved; Folder with none saved waits for one, and the folder saved sets it; a saved folder that is gone starts sessions in Home and says so in a dialog.
   - Restore sessions: a switch, on by default.
   - Ely: a switch.
-  - Check for updates automatically: a switch, on by default, which checks at start and once a day.
-  - Updates: what the last check found, and Check now; a newer release brings Update, which downloads this copy's file of it, checks its SHA-256 against GitHub's, and installs it in place: on macOS the app from the disk image, its signature and team checked; on Windows the zip's files, files in use moved aside until the next start; on Linux the AppImage, the tarball's binary, or the DEB or RPM through `apt-get` or `dnf` as root through `pkexec`; then Restart, which asks first while a program runs. One an automatic check finds posts a notification.
   - Explorer menu (Windows only): adds or removes Open in ELYTerminal on a folder's and a folder background's right-click menu, and this copy's folder on the user's PATH, so `elyterminal .` in Explorer's address bar opens a session there, for the current user, and says which copy it opens; the installer's uninstaller takes its folder off PATH.
   - Default terminal (Windows only): as section 6 says.
   - Advanced
@@ -181,7 +179,7 @@ Three pages, General, Appearance and Shortcuts. Each shows its common rows; the 
   - Advanced
     - Interface font and Interface size: a family picker with a sample line, the system's font by default, and 12 to 16 px, 13 by default, for the chrome of every window; the terminal keeps its own font.
     - Fallbacks: installed families tried in order for a character the family lacks, each added, changed or removed in a list of pickers. CJK font: a family Chinese, Japanese and Korean characters draw in, with their marks and variation selectors, before Family, empty by default, cleared by Clear. Weight, 100 to 900, 400 by default, normal text's; bold sits 300 above it, up to 900. Line height. Ligatures. Antialiasing, on Windows and Linux: Grayscale, as Windows Terminal draws, by default, or Subpixel, which gpui draws only on an opaque window.
-    - Cursor blink, and glide, on by default, which slides the cursor to its new cell in 90 ms.
+    - Cursor blink is on by default. Glide is off by default. When enabled, it slides the cursor to its new cell in 90 ms.
     - Picture scope: the terminal's column, or the whole window, the title bar too. Picture size: cover, contain, fill, auto, or a width and a height such as `51% auto`. Picture position: a place such as `right top` or `125% 100%`. Picture repeat: no repeat, across, down or both. Gradient: a switch, an angle in degrees and two colors, painting over the picture. Picture opacity: a slider, 0 to 1. Mask: a switch, an angle in degrees and two to sixteen stops whose alpha fades the picture, and the mask's size and position as CSS's `mask-size` and `mask-position`. Background blur: a switch. Backdrop, on Windows 11 from build 22621: Acrylic, Mica or Mica Alt.
     - Initial size in cells: a switch, off by default, then columns and rows, which open the main window sized for them.
     - Padding: horizontal and vertical; a program's background reaches the terminal's bottom and right edges past the last whole cell, the bottom only from a row whose every cell has a ground of its own, no prompt and no powerline glyph, as Ghostty extends it; Extend background to edges, on by default, allows it, and switched off keeps every ground in its cells, as Ghostty's `window-padding-color = background`.

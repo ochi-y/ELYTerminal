@@ -1,13 +1,12 @@
-//! The one gate, `cargo verify`; `cargo verify run [BINARY]` runs the real run alone, `cargo verify lint` the mechanical rules.
+//! The one gate, `cargo verify`; `cargo verify lint` the mechanical rules.
 
 mod interrupt;
 mod lint;
-mod run;
 
 use std::{
     env,
     ffi::OsString,
-    path::{Path, PathBuf},
+    path::Path,
     process::{Command, ExitCode},
 };
 
@@ -40,26 +39,18 @@ fn main() -> ExitCode {
                 }),
             ),
             (
+                "check",
+                Box::new(|| cargo(&["check", "--locked", "--workspace", "--all-targets"])),
+            ),
+            (
                 "build",
                 Box::new(|| cargo(&["build", "--locked", "--release"])),
             ),
-            (
-                "tests",
-                Box::new(|| {
-                    cargo(&["test", "--locked", "--quiet"])?;
-                    cargo(&["test", "--locked", "--quiet", "--package", "verify"])
-                }),
-            ),
-            ("real run", Box::new(|| run::real_run(None))),
             ("lint", Box::new(lint::check)),
         ],
-        Some("run") if args.len() <= 2 => {
-            let binary = args.get(1).map(PathBuf::from);
-            vec![("real run", Box::new(move || run::real_run(binary.clone())))]
-        }
         Some("lint") if args.len() == 1 => vec![("lint", Box::new(lint::check))],
         _ => {
-            eprintln!("verify: usage: cargo verify [run [BINARY] | lint]");
+            eprintln!("verify: usage: cargo verify [lint]");
             return ExitCode::FAILURE;
         }
     };

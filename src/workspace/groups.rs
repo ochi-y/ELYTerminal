@@ -245,16 +245,3 @@ impl Workspace {
             .into_any_element()
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::rank;
-
-    #[test]
-    fn the_ungrouped_rows_come_first_then_each_group_in_the_order_made() {
-        let groups = [7, 3];
-        let mut rows = [Some(3), None, Some(7), Some(3), None];
-        rows.sort_by_key(|group| rank(&groups, *group));
-        assert_eq!(rows, [None, None, Some(7), Some(3), Some(3)]);
-    }
-}

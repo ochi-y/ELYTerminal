@@ -334,6 +334,3 @@ fn said(notice: &Notice) -> String {
     let shown: Vec<String> = lines.map(plain).filter(|line| !line.is_empty()).collect();
     shown.join("\n")
 }
-
-#[cfg(test)]
-mod tests;

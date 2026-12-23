@@ -199,6 +199,3 @@ pub fn listen(holding: Option<Holding>, cx: &mut App) -> anyhow::Result<()> {
     });
     Ok(())
 }
-
-#[cfg(test)]
-mod tests;

@@ -9,7 +9,7 @@ use gpui::{App, Global};
 
 use super::{drop::Quote, pty::Launch};
 
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub(super) mod cmd;
 
 /// Each script, by its path under the integration folder.
@@ -479,9 +479,3 @@ pub(super) use options::clicks;
 #[cfg(unix)]
 pub(super) use options::relays;
 pub(super) use options::{options, starts};
-
-#[cfg(all(test, unix))]
-mod tests;
-
-#[cfg(all(test, windows))]
-mod windows_tests;

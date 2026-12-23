@@ -264,11 +264,6 @@ pub const MESSAGES: &[(&str, &str)] = &[
         "et.terminal.ely_low_hint",
         "Only her hair and ahoge show until the pointer comes over her",
     ),
-    (
-        "et.terminal.auto_updates",
-        "Check for updates automatically",
-    ),
-    ("et.terminal.auto_updates_hint", "At start and once a day"),
     ("et.terminal.control", "Command line control"),
     (
         "et.terminal.control_hint",
@@ -303,30 +298,6 @@ pub const MESSAGES: &[(&str, &str)] = &[
     ("et.defterm.other", "Another copy opens them: {command}"),
     ("et.defterm.make", "Make default"),
     ("et.defterm.restore", "Restore"),
-    ("et.updates.title", "Updates"),
-    ("et.updates.unchecked", "ELYTerminal {version}"),
-    ("et.updates.checking", "Checking for a newer release…"),
-    ("et.updates.latest", "ELYTerminal {version} is the latest"),
-    (
-        "et.updates.newer",
-        "ELYTerminal {version} is out; this is {current}",
-    ),
-    (
-        "et.updates.fetching",
-        "Downloading and installing {version}…",
-    ),
-    (
-        "et.updates.ready",
-        "{version} is installed; restart to run it",
-    ),
-    ("et.updates.failed", "Failed: {why}"),
-    ("et.updates.check", "Check now"),
-    ("et.updates.update", "Update"),
-    ("et.updates.restart", "Restart"),
-    (
-        "et.updates.notice",
-        "ELYTerminal {version} is out. Press to open its page.",
-    ),
     ("et.terminal.shortcuts", "Shortcuts"),
     ("et.keys.sessions", "Sessions"),
     ("et.keys.next_session", "Next session"),

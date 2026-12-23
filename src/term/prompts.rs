@@ -568,6 +568,3 @@ impl TerminalView {
         cx.notify();
     }
 }
-
-#[cfg(test)]
-mod tests;

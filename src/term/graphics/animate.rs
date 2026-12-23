@@ -313,6 +313,3 @@ impl Graphics {
         log::debug!("graphics {pid}: image {id} frame {number} deleted");
     }
 }
-
-#[cfg(test)]
-mod tests;

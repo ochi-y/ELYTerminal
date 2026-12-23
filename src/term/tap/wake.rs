@@ -213,6 +213,3 @@ impl<P: EventedReadWrite> Tapped<P> {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

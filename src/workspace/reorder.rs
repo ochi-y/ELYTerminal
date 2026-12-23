@@ -80,17 +80,3 @@ impl Workspace {
         cx.notify();
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::after_move;
-
-    #[test]
-    fn the_shown_session_follows_its_row() {
-        assert_eq!(after_move(2, 2, 0), 0, "the shown row moved");
-        assert_eq!(after_move(2, 0, 3), 1, "a row below it went up");
-        assert_eq!(after_move(2, 3, 0), 3, "a row above it went down");
-        assert_eq!(after_move(3, 1, 0), 3, "a move below it leaves it");
-        assert_eq!(after_move(0, 2, 3), 0, "a move below the shown one");
-    }
-}

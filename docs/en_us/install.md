@@ -53,8 +53,8 @@ chmod +x ELYTerminal-VERSION-linux-x86_64.AppImage
 ```
 
 It bundles the keyboard libraries, but uses the host's glibc, X11/Wayland and
-graphics libraries, and installed fonts. Install `git`, `curl` and `xdg-utils`
-on the host for Git, update checks and desktop links. Without FUSE, run
+graphics libraries, and installed fonts. Install `git` and `xdg-utils`
+on the host for Git and desktop links. Without FUSE, run
 `./ELYTerminal-VERSION-linux-x86_64.AppImage --appimage-extract-and-run`.
 Replace the file to update; delete it to uninstall. Other distributions and
 Wayland desktops need testing with their own graphics stack.
@@ -119,4 +119,4 @@ on macOS, `%APPDATA%\ELYTerminal` on Windows and `$XDG_CONFIG_HOME/ELYTerminal` 
 
 # Portable data folder
 
-Create an empty folder named `data` beside the executable's real path, symlinks resolved (in the unpacked Windows zip or Linux tarball, or beside `ELYTerminal.app` on macOS, not inside it), and copy your `settings.json` into it if you want to keep existing settings. A `data` folder beside a Linux `.AppImage` is not read; use the unpacked tarball instead. When `data` is present, ELYTerminal keeps `settings.json`, saved sessions and its shell-integration scripts there instead of in the platform's config and data folders. The control file stays in the platform's config folder (it holds a token for this computer only), the update download cache stays in the platform's cache folder, and other programs' files and Windows registry entries stay where they are. ELYTerminal never creates `data` and takes no setting or command-line flag for it. If `data` is removed while the app runs, ELYTerminal does not create it again and saving fails with an error naming the folder; close the app before removing `data` to return to the platform's folders.
+Create an empty folder named `data` beside the executable's real path, symlinks resolved (in the unpacked Windows zip or Linux tarball, or beside `ELYTerminal.app` on macOS, not inside it), and copy your `settings.json` into it if you want to keep existing settings. A `data` folder beside a Linux `.AppImage` is not read; use the unpacked tarball instead. When `data` is present, ELYTerminal keeps `settings.json`, saved sessions and its shell-integration scripts there instead of in the platform's config and data folders. The control file stays in the platform's config folder (it holds a token for this computer only), and other programs' files and Windows registry entries stay where they are. ELYTerminal never creates `data` and takes no setting or command-line flag for it. If `data` is removed while the app runs, ELYTerminal does not create it again and saving fails with an error naming the folder; close the app before removing `data` to return to the platform's folders.

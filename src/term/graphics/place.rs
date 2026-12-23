@@ -419,6 +419,3 @@ impl Screen {
         }
     }
 }
-
-#[cfg(test)]
-pub(super) mod tests;

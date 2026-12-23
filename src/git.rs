@@ -13,7 +13,7 @@ use ely_gpui_component::{
 
 mod diff;
 pub mod panel;
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub(crate) mod wsl;
 
 pub use diff::diff;
@@ -27,7 +27,7 @@ fn line<A: AsRef<OsStr>>(args: &[A]) -> String {
     args.join(" ")
 }
 
-/// Keeps Windows from opening a console window for git and curl.
+/// Keeps Windows from opening a console window for git.
 #[cfg(windows)]
 pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -482,6 +482,3 @@ pub fn log(top: &Path, count: usize) -> anyhow::Result<Vec<Commit>> {
     });
     Ok(commits.collect())
 }
-
-#[cfg(test)]
-mod tests;

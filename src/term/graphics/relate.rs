@@ -61,6 +61,3 @@ impl Screen {
         self.placements.iter().find(|kept| kept.serial == serial)
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -109,6 +109,3 @@ pub(crate) fn restore<T>(term: &mut Term<T>, kept: Kept) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

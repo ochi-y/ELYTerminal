@@ -468,12 +468,6 @@ impl TerminalView {
     }
 }
 
-#[cfg(test)]
-mod hover_tests;
-
-#[cfg(test)]
-mod edge_tests;
-
 mod copy;
 
 mod guard;

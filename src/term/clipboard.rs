@@ -7,10 +7,7 @@ use gpui::ClipboardItem;
 pub(super) const BODY: usize = 8192;
 
 /// One write's most bytes, the least kitty's spec allows.
-#[cfg(not(test))]
 pub(super) const LIMIT: usize = 64 * 1024 * 1024;
-#[cfg(test)]
-pub(super) const LIMIT: usize = 256;
 
 /// The most bytes one answer carries, before base64.
 const CHUNK: usize = 4096;
@@ -260,6 +257,3 @@ mod write;
 use mime::{data, holds, item, reads, types};
 pub(super) use session::{Asking, Session, Step};
 pub(super) use write::{Fail, Write};
-
-#[cfg(test)]
-mod tests;

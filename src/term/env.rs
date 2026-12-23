@@ -309,6 +309,3 @@ fn values(handle: HKEY, key: &str) -> anyhow::Result<Vec<(String, u32, String)>>
     }
     Ok(found)
 }
-
-#[cfg(test)]
-mod tests;

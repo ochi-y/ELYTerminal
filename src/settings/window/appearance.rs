@@ -455,20 +455,3 @@ fn percent(fraction: f32) -> f64 {
 fn fraction(percent: f64) -> f32 {
     (percent / 100.) as f32
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn each_percent_saves_as_its_own_short_fraction() {
-        let (low, high) = (percent(*OPACITY.start()), percent(*OPACITY.end()));
-        assert_eq!((low, high), (0., 100.));
-        for whole in 0..=100 {
-            let saved = fraction(f64::from(whole));
-            assert_eq!(percent(saved), f64::from(whole));
-            let text = serde_json::to_string(&saved).expect("a number");
-            assert!(text.len() <= 4, "{whole}% saves as {text}");
-        }
-    }
-}

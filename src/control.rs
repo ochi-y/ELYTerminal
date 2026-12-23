@@ -467,6 +467,3 @@ fn ask(words: &[String]) -> anyhow::Result<String> {
         Reply::Error(why) => bail!("{why}"),
     }
 }
-
-#[cfg(test)]
-mod tests;

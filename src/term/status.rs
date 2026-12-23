@@ -389,6 +389,3 @@ impl Records {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

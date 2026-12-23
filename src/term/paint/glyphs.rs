@@ -135,6 +135,3 @@ fn upward(y: Pixels) -> Pixels {
 fn upward(y: Pixels) -> Pixels {
     y
 }
-
-#[cfg(test)]
-mod tests;

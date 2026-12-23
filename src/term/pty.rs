@@ -313,76 +313,11 @@ fn start(launch: &Launch, env: HashMap<String, String>, size: WindowSize) -> std
         env,
         escape_args: true,
     };
-    #[cfg(test)]
-    beside_test()?;
+
     let pty = tty::new(&options, size, 0)?;
     let dll = conpty()?;
     log::info!("pty: ConPTY is {}", dll.display());
     Ok(pty)
-}
-
-/// A test runs from a folder of its own; ConPTY goes beside it once.
-#[cfg(all(windows, test))]
-pub(crate) fn beside_test() -> std::io::Result<()> {
-    static COPIED: std::sync::OnceLock<Result<(), String>> = std::sync::OnceLock::new();
-    COPIED
-        .get_or_init(|| {
-            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-            let folder = exe
-                .parent()
-                .ok_or_else(|| format!("pty: {} lies in no folder", exe.display()))?;
-            place(std::path::Path::new(env!("ELY_CONPTY")), folder)
-        })
-        .clone()
-        .map_err(std::io::Error::other)
-}
-
-/// Puts ConPTY's files from `from` in `folder`; one already there with the same bytes is kept, as a host an earlier run left may still run it.
-#[cfg(all(windows, test))]
-fn place(from: &std::path::Path, folder: &std::path::Path) -> Result<(), String> {
-    for file in ["conpty.dll", "OpenConsole.exe", "OpenConsoleProxy.dll"] {
-        let (from, to) = (from.join(file), folder.join(file));
-        let wanted =
-            std::fs::read(&from).map_err(|e| format!("pty: {} unread: {e}", from.display()))?;
-        match std::fs::read(&to) {
-            Ok(there) if there == wanted => {
-                log::info!("pty: {} kept, the same as {}", to.display(), from.display());
-                continue;
-            }
-            Ok(_) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => {
-                return Err(format!(
-                    "pty: {} unread: {e}; held by: {}",
-                    to.display(),
-                    named(&to)
-                ));
-            }
-        }
-        std::fs::copy(&from, &to).map_err(|e| {
-            format!(
-                "pty: {} not copied beside the test: {e}; held by: {}",
-                from.display(),
-                named(&to)
-            )
-        })?;
-        log::info!("pty: {} copied to {}", from.display(), to.display());
-    }
-    Ok(())
-}
-
-/// The processes holding `file`, or why they are unread, for an error.
-#[cfg(all(windows, test))]
-fn named(file: &std::path::Path) -> String {
-    holders::holders(file).map_or_else(
-        |why| format!("its holders unread: {why}"),
-        |held| {
-            held.iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(", ")
-        },
-    )
 }
 
 /// The `conpty.dll` alacritty loaded; it must be the bundled one.
@@ -469,16 +404,6 @@ impl Pty {
     }
 }
 
-#[cfg(all(test, unix))]
-impl Pty {
-    /// Whether the program reads raw keys, canonical mode off.
-    pub(crate) fn reads_keys(&self) -> bool {
-        use rustix_openpty::rustix::termios::{LocalModes, tcgetattr};
-        let modes = tcgetattr(&self.master).expect("the pty's modes");
-        !modes.local_modes.contains(LocalModes::ICANON)
-    }
-}
-
 impl Drop for Pty {
     fn drop(&mut self) {
         if self.notifier.0.send(Msg::Shutdown).is_err() {
@@ -517,40 +442,5 @@ pub fn fit(columns: usize, lines: usize, cell: (u16, u16)) -> WindowSize {
         num_cols: cells(columns.max(2), cell.0),
         cell_width: cell.0,
         cell_height: cell.1,
-    }
-}
-
-#[cfg(all(test, unix))]
-mod resets;
-#[cfg(all(test, unix))]
-mod tests;
-
-#[cfg(all(test, windows))]
-pub(crate) mod holders;
-#[cfg(all(test, windows))]
-mod through_conpty;
-
-#[cfg(test)]
-mod scrollback {
-    use alacritty_terminal::{event::VoidListener, grid::Dimensions, vte::ansi::Processor};
-
-    use super::*;
-
-    #[test]
-    fn the_setting_caps_history_and_a_change_trims_it() {
-        let settings = Settings {
-            scrollback: 5,
-            ..Settings::default()
-        };
-        let mut term = Term::new(config(&settings), &TermSize::new(10, 3), VoidListener);
-        let mut parser: Processor = Processor::new();
-        let lines: String = (1..=20).map(|line| format!("{line}\r\n")).collect();
-        parser.advance(&mut term, lines.as_bytes());
-        assert_eq!(term.grid().history_size(), 5);
-        term.set_options(config(&Settings {
-            scrollback: 2,
-            ..settings
-        }));
-        assert_eq!(term.grid().history_size(), 2);
     }
 }

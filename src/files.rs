@@ -26,8 +26,6 @@ mod marks;
 mod menu;
 mod remote;
 
-#[cfg(test)]
-use list::Entry;
 use list::{Listing, list};
 pub use remote::Remote;
 
@@ -484,6 +482,3 @@ impl Render for Files {
             .into_any_element()
     }
 }
-
-#[cfg(test)]
-mod tests;

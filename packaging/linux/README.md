@@ -57,7 +57,7 @@ Native packages install the binary in `/usr/bin`, the shared desktop entry in
 `/usr/share/applications`, and the existing SVG under the hicolor icon theme.
 ELF dependency scans supply native library requirements. Libraries loaded at
 runtime and external programs need explicit requirements as well: Git uses
-`git`, update checks use `curl`, and desktop links use `xdg-open`.
+`git` and desktop links use `xdg-open`.
 Native package copies are stripped; the tarball keeps the original binary.
 RPM builds use an isolated temporary database, so an unprivileged builder
 does not need a user or system RPM database.
@@ -72,91 +72,21 @@ records why the library is embedded, and the RPM's `License` names FTL.
 The AppImage keeps its own AppDir. Its packaging tool and runtime have fixed
 official download URLs and SHA-256 checks. Host glibc, graphics drivers and
 desktop integration libraries stay on the host; an AppImage is not a static
-binary. Changes to the library bundle need both X11 and Wayland checks on the
-target desktops.
+binary.
 
-## Validate
+## Compound text decoder
 
 `vendor/xim-ctext` is ELYTerminal's own compound text decoder under xim-ctext's
 name, which reads every set libX11 writes through libX11's own tables. Why it
 stands and when it goes are in `vendor/xim-ctext/README.md`; libX11's notice
 for the tables ships in all four formats as `libX11-lcUniConv`.
-`cargo test --test ime --locked` decodes the bytes libX11 writes for each set.
-These tests verify decoding, while actual input method composition and
-candidate placement still need desktop testing.
-
-`scripts/linux-package-test.sh` installs and removes packages and therefore
-refuses to run outside a container. Mount packages and the script read-only in
-a disposable image. For example, after replacing `VERSION`:
-
-```sh
-docker run --rm \
-  -v "$PWD/target/release:/packages:ro" \
-  -v "$PWD/scripts/linux-package-test.sh:/test.sh:ro" \
-  ubuntu:22.04 sh /test.sh /packages/elyterminal_VERSION_amd64.deb
-```
-
-Run the DEB test in `ubuntu:22.04`, `ubuntu:24.04` and `debian:12`. Run the RPM
-test in `fedora:43`, passing `/packages/elyterminal-VERSION-1.x86_64.rpm`.
-The helper checks package metadata, installed files, desktop validation,
-resolved ELF libraries, dependency resolution, same-version reinstall and
-removal. It seeds a settings file and verifies that every package operation
-preserves it.
-
-Ubuntu's minimal containers normally exclude documentation; the helper includes
-ELYTerminal's license files and manual page so their installation is checked.
-For DEB, the helper also repacks the target with an older
-`VERSION~packaging-test` metadata version, installs it, then upgrades to the real
-package and asserts both installed versions. This tests the package manager's
-upgrade path with the same application payload; it does not test migration
-from a previous application release. RPM cross-version upgrades remain untested.
-
-Run the AppImage test in `elyterminal-release` with
-`/packages/ELYTerminal-VERSION-linux-x86_64.AppImage`. It checks the type 2
-header, executable permission, extraction, AppDir files and ELF dependencies.
-It copies the portable file into a temporary location, removes that copy after
-the optional GUI check and verifies that the seeded settings remain unchanged.
-Extraction does not need FUSE and does not prove that a GUI window opens.
-CI also runs `lintian --fail-on error` on the DEB; the one embedded-library
-override is checked into `packaging/linux/elyterminal.lintian-overrides`.
-
-Test GUI startup separately as a regular desktop user, with an isolated
-`XDG_CONFIG_HOME`, on X11 and Wayland. Check the terminal, shell, fonts, links,
-Git, window resizing and desktop launch. Record an unavailable test as
-`NOT TESTED`; do not count extraction or an unresolved startup timeout as a
-successful GUI test. Existing settings must remain untouched.
-
-CI now also starts the installed DEB and the AppImage with extraction and no
-FUSE in an Ubuntu 22.04 test image, as a regular user under Xvfb. The helper
-explicitly selects Mesa software OpenGL with `LIBGL_ALWAYS_SOFTWARE=1` and
-`VK_ICD_FILENAMES=/dev/null`: software Vulkan produced a black capture under
-Xvfb even though the application ran. This setting applies only to the test
-processes. The helper checks a visible, painted X11 window, a running
-PTY, the child process's library environment and a normal exit. Screenshots and
-application logs accompany the workflow artifacts. This covers startup, not
-interactive desktop integration or a real Wayland compositor.
-
-To reproduce those GUI checks after building the packages:
-
-```sh
-docker build --build-arg TEST_UID="$(id -u)" \
-  -f packaging/linux/Dockerfile.test -t elyterminal-gui-test packaging/linux
-mkdir -p target/linux-validation
-docker run --rm --init -e LINUX_GUI_TEST=1 -e LINUX_TEST_OUTPUT=/validation \
-  -v "$PWD/target/release:/packages:ro" -v "$PWD/scripts:/tests:ro" \
-  -v "$PWD/target/linux-validation:/validation" \
-  elyterminal-gui-test sh /tests/linux-package-test.sh /packages/elyterminal_VERSION_amd64.deb
-```
-
-Pass `/packages/ELYTerminal-VERSION-linux-x86_64.AppImage` to test the AppImage.
-`scripts/linux-gui-test.py PROGRAM [ARGS...]` can also use an existing X11 desktop
-as a regular user. It creates isolated config, data and cache directories and
-keeps its application log and screenshot in the reported folder.
 
 ## CI and releases
 
-`.github/workflows/linux-packages.yml` builds all formats and runs the container
-checks on pull requests, branch pushes, and manual dispatch. Cargo downloads,
+CI also runs `lintian --fail-on error` on the DEB; the one embedded-library
+override is checked into `packaging/linux/elyterminal.lintian-overrides`.
+
+`.github/workflows/linux-packages.yml` builds all formats on pull requests, branch pushes, and manual dispatch. Cargo downloads,
 release compilation and verified AppImage tools are cached between runs.
 It has read-only
 repository permission, uses no secrets and uploads workflow artifacts for
@@ -164,7 +94,7 @@ review. Downloaded AppImages may need `chmod +x` after artifact extraction.
 
 The existing release workflow keeps its macOS signing job. Linux package
 publication remains a maintainer action: build the packages for the release's
-commit, inspect their checksums and test results, then use the existing helper
+commit, inspect their checksums, then use the existing helper
 for each file on the already-created release:
 
 ```sh

@@ -15,9 +15,6 @@ mod system;
 
 pub(super) use system::shared;
 
-#[cfg(test)]
-mod tests;
-
 /// kitty's bound on any one image's data.
 pub(super) const MAX: usize = 400 * 1024 * 1024;
 

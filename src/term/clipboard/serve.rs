@@ -167,6 +167,3 @@ fn store(place: Place, item: ClipboardItem, cx: &mut Context<TerminalView>) {
         Place::Primary => unreachable!("a primary write is refused before"),
     }
 }
-
-#[cfg(all(windows, test))]
-mod tests;

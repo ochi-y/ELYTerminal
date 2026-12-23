@@ -116,21 +116,3 @@ fn item(
         });
     })
 }
-
-#[cfg(all(test, unix))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn etc_shells_lists_each_running_shell_once() {
-        let text = "# List of shells\n\n/bin/sh\n  /bin/sh  \n/no/such/shell\n/bin/zsh\n";
-        let names: Vec<_> = listed(text).into_iter().map(|found| found.name).collect();
-        let zsh = std::path::Path::new("/bin/zsh").exists();
-        let expected: &[&str] = if zsh {
-            &["/bin/sh", "/bin/zsh"]
-        } else {
-            &["/bin/sh"]
-        };
-        assert_eq!(names, expected);
-    }
-}

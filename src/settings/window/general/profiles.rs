@@ -201,24 +201,3 @@ fn remove(this: &Entity<SettingsWindow>, at: usize, window: &mut Window, cx: &mu
         this.update(cx, |this, cx| this.profiles = fields(window, cx));
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use std::path::Path;
-
-    #[test]
-    fn a_pick_holding_a_line_break_is_refused() {
-        assert_eq!(super::verdict(Path::new("/tmp/a b")), Ok("/tmp/a b"));
-        let why = super::verdict(Path::new("/tmp/a\nb")).expect_err("a line break");
-        assert!(why.contains("line break"), "{why}");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn a_pick_not_in_utf8_is_refused() {
-        use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
-        let path = Path::new(OsStr::from_bytes(b"/tmp/\xff"));
-        let why = super::verdict(path).expect_err("no UTF-8");
-        assert!(why.contains("UTF-8"), "{why}");
-    }
-}

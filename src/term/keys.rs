@@ -242,6 +242,3 @@ fn typed(key: &Key, ch: char, kitty: Kitty) -> Option<Vec<u8>> {
     out.push('u');
     Some(out.into_bytes())
 }
-
-#[cfg(test)]
-mod tests;

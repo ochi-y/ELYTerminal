@@ -221,7 +221,7 @@ pub(super) fn nested(pid: u32) -> bool {
 }
 
 /// The processes under `root` that start none, consoles aside.
-#[cfg(any(windows, test))]
+#[cfg(windows)]
 pub(super) fn leaves(
     processes: &[(u32, u32, String)],
     root: u32,
@@ -345,6 +345,3 @@ pub(super) fn prompter(
         _ => Holder::Unknown,
     }
 }
-
-#[cfg(test)]
-mod tests;

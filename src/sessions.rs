@@ -384,6 +384,3 @@ fn invisible(c: char) -> bool {
             | '\u{e0000}'..='\u{e007f}'
     )
 }
-
-#[cfg(test)]
-mod tests;

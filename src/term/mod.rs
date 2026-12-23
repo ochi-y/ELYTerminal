@@ -46,10 +46,7 @@ pub mod zoom;
 
 pub use drop::Quote;
 pub use fonts::{ICONS, MONO, load_font};
-#[cfg(all(windows, test))]
-pub(crate) use pty::beside_test;
-#[cfg(all(windows, test))]
-pub(crate) use pty::holders;
+
 pub use pty::{Events, Launch, Listener, Pty, PtyEvent, config, fit, spawn};
 #[cfg(windows)]
 pub use pty::{Raw, adopt};

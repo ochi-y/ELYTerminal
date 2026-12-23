@@ -1,4 +1,4 @@
-//! An interrupt or hangup only marks verify as stopped; the stage running ends and the real run cleans up.
+//! An interrupt or hangup only marks verify as stopped; the stage running ends.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

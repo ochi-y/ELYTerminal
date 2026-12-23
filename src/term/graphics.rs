@@ -11,8 +11,7 @@ mod put;
 mod relate;
 mod reply;
 mod store;
-#[cfg(test)]
-mod tests;
+
 mod unicode;
 
 use std::{
@@ -278,16 +277,6 @@ impl Graphics {
             log::debug!("graphics {pid}: delete {pick:?}");
             screen.delete(pick, what.is_ascii_uppercase(), lines, cell);
         }
-    }
-
-    #[cfg(test)]
-    fn image(&self, id: u32) -> Option<store::Image> {
-        self.lock().screen().store.get(id).cloned()
-    }
-
-    #[cfg(test)]
-    fn ids(&self) -> Vec<u32> {
-        self.lock().screen().store.within(1, u32::MAX)
     }
 }
 

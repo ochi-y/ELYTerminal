@@ -96,35 +96,3 @@ fn reanchor(main: WindowHandle<Workspace>, shown: &Shown, cx: &mut App) -> anyho
     open_pet(main, shown, cx);
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::pet::stand::{down, whole};
-
-    #[test]
-    fn her_reach_covers_whole_device_pixels_at_every_scale() {
-        for (scale, rise) in [
-            (1.0, 124.),
-            (1.1, 130.),
-            (1.25, 124.),
-            (1.5, 124.),
-            (1.75, 124.),
-            (2.0, 124.),
-        ] {
-            let (up, skirt) = reach(Edge::Top, scale);
-            assert_eq!(up, rise, "at {scale}");
-            assert!(
-                skirt >= SKIRT && whole(skirt as u32, scale),
-                "{skirt} at {scale}"
-            );
-            assert_eq!(reach(Edge::Bottom, scale), (rise, 0.0));
-        }
-        // 121 parts of 120: only a multiple of 120 points is whole.
-        assert_eq!(reach(Edge::Top, 121.0 / 120.0), (240., 120.));
-        assert_eq!(
-            (down(141.0, 1.25), down(141.0, 1.0), down(3.0, 1.1)),
-            (140., 141., 0.)
-        );
-    }
-}

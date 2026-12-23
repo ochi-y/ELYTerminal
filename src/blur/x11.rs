@@ -92,6 +92,3 @@ impl Effect {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

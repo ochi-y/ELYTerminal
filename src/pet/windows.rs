@@ -27,9 +27,6 @@ use windows_sys::Win32::{
 
 use super::{Edge, HEAD, ROOM, WIDTH, edge, left, pane};
 
-#[cfg(test)]
-mod tests;
-
 /// gpui's window procedure, which hers passes every message on to but a press's activation and her places.
 static GPUI: AtomicIsize = AtomicIsize::new(0);
 

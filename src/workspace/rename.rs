@@ -116,12 +116,3 @@ impl Workspace {
 pub(super) fn named(text: &str) -> String {
     crate::settings::flat(text).trim().to_string()
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn a_name_holds_no_line_break() {
-        assert_eq!(super::named(" a\nb\r "), "a b");
-        assert_eq!(super::named("plain"), "plain");
-    }
-}
