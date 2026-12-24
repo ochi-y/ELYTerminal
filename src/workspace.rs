@@ -169,7 +169,7 @@ impl Workspace {
             strip_seen: Default::default(),
             leaving: None,
             groups: Vec::new(),
-            kept: restore::Kept::at_quit(cx),
+            kept: restore::Kept::new(cx),
             _settings: cx.observe_global_in::<SettingsStore>(window, |this, window, cx| {
                 this.background.follow(window, SettingsStore::get(cx));
                 let settings = SettingsStore::get(cx);
@@ -183,6 +183,7 @@ impl Workspace {
         };
         workspace.add((pty, events, launch), program, window, cx);
         workspace.select(0, window, cx);
+        workspace.keep(cx);
         workspace
     }
 
@@ -332,7 +333,6 @@ impl Render for Workspace {
         self.background.fit(window);
         let now = Instant::now();
         self.tick(now, cx);
-        self.keep(cx);
         let settings = SettingsStore::get(cx).clone();
         let base = cx.theme().colors.bg;
         let workspace = cx.entity();

@@ -1,8 +1,8 @@
-//! The sessions saved as they settle and opened again at the next start.
+//! The sessions saved as they change and opened again at the next start.
 
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
 
-use gpui::{App, Axis, Context, EntityId, Global, Subscription, Task, Window};
+use gpui::{App, Axis, Context, EntityId, Global, Subscription, Window};
 
 use super::{Workspace, groups::Group};
 use crate::{
@@ -14,34 +14,50 @@ use crate::{
     term::shell::Start,
 };
 
-/// How long the sessions rest before they are saved.
-const SETTLE: Duration = Duration::from_millis(500);
-
 /// Whether this run keeps its sessions: not one given a folder, a program or a handed console.
 pub struct Keeps(pub bool);
 
 impl Global for Keeps {}
 
-/// The sessions last saved, a save waiting for them to rest, and the quit that saves them at once.
+/// The latest snapshot requested and the lock shared by background saves and the final write.
 pub struct Kept {
-    last: Option<Saved>,
-    saving: Option<Task<()>>,
+    last: Option<Arc<Saved>>,
+    writing: Arc<Mutex<()>>,
+    _changes: Subscription,
     _quit: Subscription,
 }
 
 impl Kept {
-    /// Nothing kept yet; the app's quit saves what the workspace holds.
-    pub fn at_quit(cx: &mut Context<Workspace>) -> Self {
+    /// Watch the workspace even while the window is minimized and draws no frames.
+    pub fn new(cx: &mut Context<Workspace>) -> Self {
         let quit = cx.on_app_quit(|this, cx| {
             this.flush(cx);
             async {}
         });
         Self {
             last: None,
-            saving: None,
+            writing: Arc::default(),
+            _changes: cx.observe_self(Workspace::keep),
             _quit: quit,
         }
     }
+}
+
+fn write(now: &Saved) {
+    if let Err(error) = saved::path().and_then(|path| save(&path, now, "sessions")) {
+        log::error!("{error:#}");
+    }
+}
+
+/// Windows may end shells before it asks the terminal to quit.
+fn shutting_down() -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_SHUTTINGDOWN};
+        unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
+    }
+    #[cfg(not(windows))]
+    false
 }
 
 /// `layout`'s panes as saved; a pane `-e` or Windows started is left out, a split losing a part becomes the other.
@@ -168,34 +184,36 @@ impl Workspace {
         if !Self::keeps(cx) {
             return;
         }
-        let now = self.snapshot(cx);
-        self.kept.saving = None;
-        match saved::path().and_then(|path| save(&path, &now, "sessions")) {
-            Ok(()) => self.kept.last = Some(now),
-            Err(error) => log::error!("{error:#}"),
+        if shutting_down() {
+            log::info!("sessions: keeping the layout from before Windows shutdown");
+        } else {
+            self.kept.last = Some(Arc::new(self.snapshot(cx)));
+        }
+        if let Some(now) = &self.kept.last {
+            let _writing = self.kept.writing.lock().expect("sessions: writer panicked");
+            write(now);
         }
     }
 
-    /// Saves the sessions once they rest after a change, while this run keeps them and the settings ask.
+    /// Queue changes immediately. Only the latest snapshot still has an owner when its write begins.
     pub(super) fn keep(&mut self, cx: &mut Context<Self>) {
-        if !Self::keeps(cx) {
+        if !Self::keeps(cx) || shutting_down() {
             return;
         }
         let now = self.snapshot(cx);
-        if self.kept.last.as_ref() == Some(&now) {
+        if self.kept.last.as_deref() == Some(&now) {
             return;
         }
-        self.kept.last = Some(now.clone());
-        self.kept.saving = Some(cx.spawn(async move |_, cx| {
-            cx.background_executor().timer(SETTLE).await;
-            let written = cx
-                .background_executor()
-                .spawn(async move { save(&saved::path()?, &now, "sessions") })
-                .await;
-            if let Err(error) = written {
-                log::error!("{error:#}");
-            }
-        }));
+        let pending = Arc::downgrade(self.kept.last.insert(Arc::new(now)));
+        let writing = self.kept.writing.clone();
+        cx.background_executor()
+            .spawn(async move {
+                let _writing = writing.lock().expect("sessions: writer panicked");
+                if let Some(now) = pending.upgrade() {
+                    write(&now);
+                }
+            })
+            .detach();
     }
 
     /// Opens the rest of `saved`, whose first session's first pane this window opened with.

@@ -66,9 +66,6 @@ fn run(dropped: &mut Vec<String>, cx: &mut App) -> anyhow::Result<Task<anyhow::R
             None
         }
     };
-    cx.try_global::<Keeps>()
-        .is_none()
-        .then(|| cx.set_global(Keeps(keeps)));
     if let Some((saved, first)) = left {
         match launch(
             first.0.as_str(),
@@ -87,7 +84,8 @@ fn run(dropped: &mut Vec<String>, cx: &mut App) -> anyhow::Result<Task<anyhow::R
                     let main = opening.await?;
                     cx.update(|cx| {
                         main.update(cx, |workspace, window, cx| {
-                            workspace.restore(saved, window, cx)
+                            workspace.restore(saved, window, cx);
+                            cx.set_global(Keeps(true));
                         })?;
                         app::in_cells(main, cx)?;
                         cx.activate(true);
@@ -96,8 +94,12 @@ fn run(dropped: &mut Vec<String>, cx: &mut App) -> anyhow::Result<Task<anyhow::R
                     })
                 }));
             }
-            Err(error) => log::error!("sessions: the first pane left does not start: {error:#}"),
+            Err(error) => log::error!(
+                "sessions: the first pane left does not start: {error:#}; this run keeps no sessions"
+            ),
         }
+    } else if cx.try_global::<Keeps>().is_none() {
+        cx.set_global(Keeps(keeps));
     }
     let settings = SettingsStore::get(cx);
     let mut notices = Vec::new();

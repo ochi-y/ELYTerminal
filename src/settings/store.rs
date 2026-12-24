@@ -149,7 +149,7 @@ pub fn save(path: &Path, value: &impl serde::Serialize, owner: &str) -> anyhow::
     let count = SAVES.fetch_add(1, Ordering::Relaxed);
     let temp = path.with_extension(format!("json.{}-{count}.tmp", std::process::id()));
     let written = write_new(&temp, &text, owner).and_then(|()| {
-        fs::rename(&temp, path).with_context(|| {
+        replace(&temp, path).with_context(|| {
             format!(
                 "{owner}: cannot rename {} over {}",
                 temp.display(),
@@ -165,7 +165,31 @@ pub fn save(path: &Path, value: &impl serde::Serialize, owner: &str) -> anyhow::
         }
         return Err(error);
     }
+    #[cfg(unix)]
+    fs::File::open(folder)
+        .and_then(|dir| dir.sync_all())
+        .with_context(|| format!("{owner}: cannot sync {}", folder.display()))?;
     log::info!("{owner}: saved {}", path.display());
+    Ok(())
+}
+
+#[cfg(unix)]
+use std::fs::rename as replace;
+
+/// Flush the replacement as well as the contents of the temporary file.
+#[cfg(windows)]
+fn replace(temp: &Path, path: &Path) -> std::io::Result<()> {
+    use crate::registry::wide;
+    use windows_sys::Win32::Storage::FileSystem::{
+        MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH, MoveFileExW,
+    };
+
+    let from = wide(temp.as_os_str());
+    let to = wide(path.as_os_str());
+    let flags = MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH;
+    if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), flags) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
     Ok(())
 }
 
