@@ -69,9 +69,54 @@ impl SettingsStore {
         ) {
             fonts(&next, cx)?;
         }
-        save(&store.path, &next, "settings")?;
+        store.save_changes(&next)?;
         cx.global_mut::<Self>().settings = next;
         Ok(())
+    }
+
+    /// Another window can save a new font size while this one still holds the old size.
+    fn save_changes(&self, next: &Settings) -> anyhow::Result<()> {
+        let folder = self.path.parent().context("settings: no settings folder")?;
+        crate::stored::make(folder, "settings")?;
+        // Lock a stable file because each save replaces settings.json.
+        let path = self.path.with_extension("lock");
+        let lock = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+            .with_context(|| format!("settings: cannot open {}", path.display()))?;
+        lock.lock()
+            .with_context(|| format!("settings: cannot lock {}", path.display()))?;
+        let current = load(&self.path)?;
+        if current == self.settings {
+            return save(&self.path, next, "settings");
+        }
+
+        // Apply only the fields edited here, including fields omitted at their default.
+        let before = serde_json::to_value(&self.settings)?;
+        let after = serde_json::to_value(next)?;
+        let mut merged = serde_json::to_value(&current)?;
+        let fields = merged.as_object_mut().expect("settings are an object");
+        for name in before.as_object().expect("settings are an object").keys() {
+            if after.get(name).is_none() {
+                fields.remove(name);
+            }
+        }
+        for (name, value) in after.as_object().expect("settings are an object") {
+            if before.get(name) != Some(value) {
+                fields.insert(name.clone(), value.clone());
+            }
+        }
+        let merged: Settings =
+            serde_json::from_value(merged).context("settings: cannot merge changes")?;
+        merged.validate().context("settings: conflicting changes")?;
+        log::info!(
+            "settings: merged changes with {}, font size {}",
+            self.path.display(),
+            merged.font_size
+        );
+        save(&self.path, &merged, "settings")
     }
 }
 
@@ -133,7 +178,11 @@ pub fn load(path: &Path) -> anyhow::Result<Settings> {
     settings
         .validate()
         .with_context(|| format!("settings: {} holds a bad value", path.display()))?;
-    log::info!("settings: loaded {}", path.display());
+    log::info!(
+        "settings: loaded {}, font size {}",
+        path.display(),
+        settings.font_size
+    );
     Ok(settings)
 }
 

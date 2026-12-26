@@ -431,7 +431,8 @@ impl Render for TerminalView {
                 root.on_mouse_up(button, cx.listener(Self::mouse_up))
                     .on_mouse_up_out(button, cx.listener(Self::mouse_up))
             });
-        let root = match look(&settings, zoom::size(cx), &ink, window) {
+        let points = zoom::size(cx);
+        let root = match look(&settings, points, &ink, window) {
             Ok(look) => {
                 // Device pixels, as kitty reports them, so images draw crisp.
                 let scale = window.scale_factor();
@@ -440,7 +441,11 @@ impl Render for TerminalView {
                     (f32::from(look.cell.height) * scale).round() as u16,
                 );
                 if cell != self.cell {
-                    log::debug!("terminal {}: a cell is {cell:?} pixels", self.pty.pid);
+                    log::debug!(
+                        "terminal {}: a cell is {cell:?} pixels, font {points} points, setting {}, display scale {scale}",
+                        self.pty.pid,
+                        settings.font_size
+                    );
                     self.cell = cell;
                     let mut graphics = self.pty.graphics();
                     graphics.cell = (cell.0.into(), cell.1.into());
